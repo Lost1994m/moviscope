@@ -1,0 +1,61 @@
+:root {
+  --moviscope-navy: #172536;
+  --moviscope-secondary: #232f3e;
+  --moviscope-orange: #ff9900;
+  --moviscope-orange-hover: #f08804;
+}
+
+#header {
+  background: var(--moviscope-navy);
+}
+
+#branding h1 {
+  margin: 0;
+}
+
+.moviscope-admin-brand {
+  align-items: baseline;
+  color: #ffffff !important;
+  display: inline-flex;
+  font-size: 1.15rem;
+  font-weight: 800;
+  gap: 0;
+  letter-spacing: -0.04em;
+}
+
+.moviscope-admin-scope {
+  color: var(--moviscope-orange);
+}
+
+.moviscope-admin-label {
+  color: #ffffff;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  margin-inline-start: 0.55rem;
+}
+
+div.breadcrumbs,
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: var(--moviscope-secondary);
+}
+
+.submit-row input.default,
+input[type="submit"].default,
+.button.default {
+  background: var(--moviscope-orange);
+  color: var(--moviscope-navy);
+}
+
+.submit-row input.default:hover,
+input[type="submit"].default:hover,
+.button.default:hover {
+  background: var(--moviscope-orange-hover);
+}
+
+@media (max-width: 640px) {
+  .moviscope-admin-brand {
+    font-size: 1rem;
+  }
+}
