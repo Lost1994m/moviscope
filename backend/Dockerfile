@@ -12,4 +12,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]
+CMD ["sh", "-c", "set -e; python manage.py migrate --noinput; if [ \"${DJANGO_BOOTSTRAP_ADMIN_ONCE:-}\" = \"1\" ]; then python manage.py bootstrap_superuser; fi; unset DJANGO_BOOTSTRAP_ADMIN_ONCE DJANGO_BOOTSTRAP_ADMIN_USERNAME DJANGO_BOOTSTRAP_ADMIN_EMAIL DJANGO_BOOTSTRAP_ADMIN_PASSWORD; python manage.py collectstatic --noinput; exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]

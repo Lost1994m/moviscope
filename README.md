@@ -140,3 +140,25 @@ Redeploy Vercel after saving them. In Render, set both
 `https://<your-vercel-domain>` (include any custom production domain), then
 redeploy the API. The Vercel rewrite proxies browser `/api/*` requests to
 Render, keeping authentication cookies same-origin.
+
+### Create the initial Django admin once
+
+The Render Docker startup can create one Django superuser without an interactive
+Shell. In the Render service's Environment settings, temporarily add:
+
+- `DJANGO_BOOTSTRAP_ADMIN_ONCE` = `1`
+- `DJANGO_BOOTSTRAP_ADMIN_USERNAME` = the admin login
+- `DJANGO_BOOTSTRAP_ADMIN_EMAIL` = the admin email
+- `DJANGO_BOOTSTRAP_ADMIN_PASSWORD` = a strong password stored as a Render secret
+
+Generate and enter the password directly in Render; do not put it in source
+files, commit it, or send it in chat. Save the settings and deploy the service.
+Migrations run first, then the bootstrap command creates the account. The
+database records a completion marker, so later starts skip bootstrap; an
+existing superuser is not recreated or given a new password. A conflicting
+non-admin username or invalid password fails startup explicitly.
+
+After the deploy succeeds, remove all four temporary variables from Render and
+deploy once more. The container also unsets them before starting Gunicorn.
+Then open `https://<your-render-host>/admin/` and sign in with the credentials
+you entered directly in Render.

@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: `${apiProxyBaseUrl}/api/:path*`,
+        destination: `${apiProxyBaseUrl}/api/:path*/`,
       },
     ];
   },
