@@ -115,3 +115,28 @@ analytics, admin MFA, email verification, social login and full production
 hardening are not implemented. Existing `trailer_uz` PostgreSQL database
 identifiers and Compose volume names are retained for compatibility; rename
 them only as a separate planned data migration.
+
+## Deploy with Supabase, Render and Vercel
+
+The existing Render Docker service uses `backend/Dockerfile` and is connected
+to this GitHub repository. The container runs migrations, collects Django
+static files, and starts Gunicorn. In Render, set `DATABASE_URL` to the
+Supabase project's **Session pooler** connection URI. Keep the database
+password private. Production startup intentionally fails if neither
+`DATABASE_URL` nor `POSTGRES_HOST` is configured; it will not silently use
+ephemeral SQLite storage.
+
+In Vercel, import the same repository and set **Root Directory** to `frontend`.
+After Render is available, set these Vercel environment variables for
+Production:
+
+- `NEXT_PUBLIC_API_BASE_URL` = `/api`
+- `API_INTERNAL_BASE_URL` = `https://<your-render-host>/api`
+- `API_PROXY_BASE_URL` = `https://<your-render-host>`
+- `NEXT_PUBLIC_SITE_URL` = `https://<your-vercel-domain>`
+
+Redeploy Vercel after saving them. In Render, set both
+`CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` to
+`https://<your-vercel-domain>` (include any custom production domain), then
+redeploy the API. The Vercel rewrite proxies browser `/api/*` requests to
+Render, keeping authentication cookies same-origin.

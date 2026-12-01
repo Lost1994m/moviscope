@@ -63,7 +63,10 @@ function apiBase() {
 }
 
 async function request<T>(path: string): Promise<T> {
-  const response = await fetch(`${apiBase()}/v1/${path}`, { cache: "no-store" });
+  const response = await fetch(`${apiBase()}/v1/${path}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
   if (!response.ok) {
     const error = new Error(
       `MOVISCOPE API request failed (${response.status}): ${path}`,
@@ -78,9 +81,10 @@ function isBackendUnavailable(error: unknown): boolean {
   if (error instanceof TypeError) return true;
   return (
     error instanceof Error &&
-    "status" in error &&
-    typeof error.status === "number" &&
-    error.status >= 500
+    (error.name === "TimeoutError" ||
+      ("status" in error &&
+        typeof error.status === "number" &&
+        error.status >= 500))
   );
 }
 
