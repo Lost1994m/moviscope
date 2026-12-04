@@ -64,7 +64,11 @@ export function middleware(request: NextRequest) {
     )
       ? savedLocale
       : countryLocales[country.toUpperCase()] ?? "en";
-    return NextResponse.redirect(new URL(`/${preferredLocale}`, request.url));
+    const redirectOrigin =
+      process.env.NODE_ENV === "production" ? canonicalOrigin : request.url;
+    return NextResponse.redirect(
+      new URL(`/${preferredLocale}`, redirectOrigin),
+    );
   }
 
   const requestHeaders = new Headers(request.headers);
