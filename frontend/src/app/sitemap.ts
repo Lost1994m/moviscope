@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
 
 import { locales } from "@/i18n/messages";
+import { getSiteOrigin } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const origin = new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ).origin;
+  const origin = getSiteOrigin();
   const languages = Object.fromEntries(
     locales.map((locale) => [locale, `${origin}/${locale}`]),
   );

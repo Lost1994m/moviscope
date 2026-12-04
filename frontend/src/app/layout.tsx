@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
 
+import { getSiteOrigin } from "@/lib/site-url";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(getSiteOrigin()),
   title: {
     default: "MOVISCOPE — Discover. Explore. Watch.",
     template: "%s | MOVISCOPE",

@@ -96,12 +96,15 @@ export function getContents(
   for (const [key, value] of Object.entries(params)) {
     if (value) search.set(key, value);
   }
-  return request<PageResult<ContentCard>>(`contents/?${search.toString()}`).catch(
-    (error: unknown) => {
+  return request<PageResult<ContentCard>>(`contents/?${search.toString()}`)
+    .then((result) => {
+      if (result.count === 0) return getDemoContents(locale, params);
+      return result;
+    })
+    .catch((error: unknown) => {
       if (!isBackendUnavailable(error)) throw error;
       return getDemoContents(locale, params);
-    },
-  );
+    });
 }
 
 export function getGenres(locale: Locale): Promise<Genre[]> {

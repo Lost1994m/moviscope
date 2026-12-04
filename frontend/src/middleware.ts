@@ -3,7 +3,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { locales } from "@/i18n/messages";
 
 export function middleware(request: NextRequest) {
-  const canonicalOrigin = process.env.NEXT_PUBLIC_SITE_URL;
+  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL;
+  let canonicalOrigin = "https://moviscope.uz";
+  if (configuredOrigin) {
+    try {
+      const configuredUrl = new URL(configuredOrigin);
+      if (
+        configuredUrl.protocol === "https:" &&
+        configuredUrl.hostname !== "localhost" &&
+        configuredUrl.hostname !== "127.0.0.1" &&
+        !configuredUrl.hostname.endsWith(".vercel.app")
+      ) {
+        canonicalOrigin = configuredUrl.origin;
+      }
+    } catch {
+      // Keep the production domain when an invalid deployment override is set.
+    }
+  }
   if (process.env.NODE_ENV === "production" && canonicalOrigin) {
     const canonicalUrl = new URL(canonicalOrigin);
     const isPublicHttpsOrigin =
