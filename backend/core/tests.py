@@ -95,3 +95,56 @@ class BootstrapSuperuserTests(TestCase):
                 call_command("bootstrap_superuser")
 
         self.assertFalse(AdminBootstrapState.objects.exists())
+
+    def test_credentials_once_resets_an_existing_superuser_only_once(self):
+        user_model = get_user_model()
+        AdminBootstrapState.objects.create(key="initial-superuser-v1")
+        user_model.objects.create_superuser(
+            username="existing-admin",
+            email="old@example.invalid",
+            password=secrets.token_urlsafe(32),
+        )
+        new_password = secrets.token_urlsafe(32)
+        environment = {
+            "DJANGO_ADMIN_CREDENTIALS_ONCE": "1",
+            "DJANGO_BOOTSTRAP_ADMIN_USERNAME": "existing-admin",
+            "DJANGO_BOOTSTRAP_ADMIN_EMAIL": "admin@example.invalid",
+            "DJANGO_BOOTSTRAP_ADMIN_PASSWORD": new_password,
+        }
+
+        with patch.dict(os.environ, environment, clear=True):
+            call_command("bootstrap_superuser")
+
+        user = user_model.objects.get(username="existing-admin")
+        self.assertTrue(user.check_password(new_password))
+        self.assertEqual(user.email, "admin@example.invalid")
+        self.assertTrue(
+            AdminBootstrapState.objects.filter(pk="admin-credentials-once-v1").exists()
+        )
+
+        with patch.dict(os.environ, environment, clear=True):
+            call_command("bootstrap_superuser")
+
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(new_password))
+
+    def test_credentials_once_rejects_non_superuser(self):
+        get_user_model().objects.create_user(
+            username="ordinary-user",
+            email="ordinary@example.invalid",
+            password=secrets.token_urlsafe(32),
+        )
+        environment = {
+            "DJANGO_ADMIN_CREDENTIALS_ONCE": "1",
+            "DJANGO_BOOTSTRAP_ADMIN_USERNAME": "ordinary-user",
+            "DJANGO_BOOTSTRAP_ADMIN_EMAIL": "ordinary@example.invalid",
+            "DJANGO_BOOTSTRAP_ADMIN_PASSWORD": secrets.token_urlsafe(32),
+        }
+
+        with patch.dict(os.environ, environment, clear=True):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_superuser")
+
+        self.assertFalse(
+            AdminBootstrapState.objects.filter(pk="admin-credentials-once-v1").exists()
+        )
